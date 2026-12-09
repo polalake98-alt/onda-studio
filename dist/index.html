@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>Onda Studio — Gravador de áudio</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h3l2-5 3 10 3-14 3 18 3-9h3"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6"/></symbol>
+<symbol id="archive" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M3 9V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4m-12 3h6"/></symbol>
+<symbol id="tracks" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.6"/><rect x="3" y="13" width="18" height="7" rx="1.6"/><path d="M8 4v7m0 2v7m3-13h6m-6 9h6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="play-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+<symbol id="headphones" viewBox="0 0 24 24"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="noise" viewBox="0 0 24 24"><path d="M4 8h16M7 12h10m-7 4h4"/></symbol>
+<symbol id="gain" viewBox="0 0 24 24"><path d="M5 19V9m7 10V5m7 14v-7M3 13h4m3-3h4m3 6h4"/></symbol>
+<symbol id="limit" viewBox="0 0 24 24"><path d="M4 5h16M4 18l5-7h6l5 7"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m16 4 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11z"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6m4-6v6"/></symbol>
+<symbol id="palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2.2 2.2 0 0 0 1.7-3.6 1.5 1.5 0 0 1 1.2-2.4H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><path d="M7.5 11h.01m2-4h.01m5 0h.01m3 4h.01" stroke-width="2.5"/></symbol>
+</svg>
+<header class="top"><div class="wrap top-inner">
+<a class="brand" href="#estudio"><span class="logo"><svg><use href="#wave"/></svg></span><span>onda<span class="brand-light">studio</span></span></a>
+<nav aria-label="Navegação"><a href="#estudio" id="studio-tab"><svg><use href="#mic"/></svg>Estúdio</a><a href="#biblioteca" id="library-tab"><svg><use href="#archive"/></svg>Biblioteca</a></nav>
+<div class="header-actions"><span class="local"><svg aria-hidden="true"><use href="#lock"/></svg> Armazenamento local</span><button class="button secondary appearance-trigger" type="button" id="open-appearance" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#palette"/></svg> Aparência</button></div>
+</div></header>
+<main class="wrap">
+<section id="studio">
+<div class="intro"><h1>Estúdio de gravação</h1><p>Capture, monitore e ajuste seu áudio em tempo real.</p></div>
+<div class="studio-grid">
+<div class="studio-column">
+<section class="card recorder" aria-labelledby="capture-title">
+<div class="section-head"><h2 id="capture-title"><svg><use href="#mic"/></svg> Captura</h2><span class="status" id="status"><i></i><span>Pronto para gravar</span></span></div>
+<div class="scope"><div class="scope-top"><span>FORMA DE ONDA</span><span id="format">WAV · PCM 24 bits</span></div><div class="timer" id="timer">00:00<span>.0</span></div><canvas id="waveform" aria-label="Forma de onda do microfone" role="img"></canvas><div class="meters" aria-label="Níveis de áudio">
+<div class="meter-row"><span>Entrada</span><div class="meter" id="meter"></div><span id="peak">−∞ dBFS</span></div>
+<div class="meter-row"><span>Após filtros</span><div class="meter" id="filtered-meter"></div><span id="filtered-peak">−∞ dBFS</span></div>
+<div class="meter-scale" aria-hidden="true"><span>−60</span><span>−48</span><span>−36</span><span>−24</span><span>−12</span><span>0</span></div>
+</div>
+<div class="scope-stats">
+<div><span title="Nível médio de curto prazo do sinal original">Entrada RMS</span><strong id="rms">−∞ dBFS</strong></div>
+<div><span title="Maior pico de entrada desde a ativação do microfone ou o início da tomada">Pico máximo</span><strong id="max-peak">−∞ dBFS</strong></div>
+<div><span title="Estado da porta de ruído antes e depois do limiar de abertura">Porta de ruído</span><strong id="gate-state">—</strong></div>
+</div></div>
+<div class="transport"><button class="button secondary" id="test-input" aria-pressed="false">Testar entrada</button><button class="button primary" id="record"><i class="record-dot"></i>Iniciar gravação</button><button class="button secondary" id="pause" hidden>Pausar</button></div>
+</section>
+<section class="card signal-panel" aria-labelledby="analysis-title">
+<div class="section-head"><h2 id="analysis-title"><svg aria-hidden="true"><use href="#gain"/></svg> Diagnóstico do sinal</h2><span id="analysis-status" class="signal-status">Microfone inativo</span></div>
+<dl class="signal-grid">
+<div title="Nível de fundo estimado nos trechos mais quietos da entrada"><dt>Piso de ruído <span>est.</span></dt><dd id="noise-floor">—</dd></div>
+<div title="Diferença estimada entre o sinal mais forte e o piso de ruído"><dt>Sinal/ruído <span>est.</span></dt><dd id="signal-to-noise">—</dd></div>
+<div title="Nível médio do áudio tratado antes do volume dos fones"><dt>RMS pós-filtros</dt><dd id="post-rms">—</dd></div>
+<div title="Quanto faltou para o maior pico de entrada atingir o limite digital desde o início da medição ou da gravação"><dt>Margem de pico</dt><dd id="peak-headroom">—</dd></div>
+<div title="Quantidade de amostras que atingiram pelo menos 99,9% da escala digital desde o início da medição ou da gravação"><dt>Amostras no limite</dt><dd id="input-clips">—</dd></div>
+<div title="Variação do nível médio entre a entrada e o sinal após os filtros"><dt>Variação do RMS</dt><dd id="rms-delta">—</dd></div>
+</dl>
+<p id="analysis-hint" class="signal-hint">Teste a entrada ou ative o microfone para ver as leituras.</p>
+</section>
+</div>
+<div class="studio-column">
+<section class="card monitoring" aria-labelledby="monitor-title">
+<div class="section-head"><h2 id="monitor-title"><svg><use href="#headphones"/></svg> Monitoramento</h2><label class="toggle-label">Ouvir ao vivo <input id="monitor" type="checkbox" class="toggle"></label></div>
+<div class="monitor-grid"><label>Microfone<select id="device"><option value="">Microfone padrão</option></select></label><label>Sinal nos fones<select id="signal"><option value="filtered">Com filtros</option><option value="raw">Original</option></select></label></div>
+<div class="volume"><label for="volume">Volume nos fones</label><input id="volume" type="range" min="0" max="100" value="35"><output id="volume-value" for="volume">35%</output></div>
+</section>
+<div class="studio-tools">
+<button class="studio-tool-tab" id="studio-filter-tab" type="button" aria-expanded="false" aria-controls="studio-filters" aria-label="Filtros" aria-describedby="studio-preset-name studio-filter-count">
+<span class="studio-tool-label"><svg aria-hidden="true"><use href="#sliders"/></svg> Filtros</span>
+<span class="studio-preset-summary">
+<span id="studio-preset-name"></span><span class="studio-filter-count" id="studio-filter-count"></span>
+</span>
+<svg class="studio-chevron" aria-hidden="true"><use href="#chevron"/></svg>
+</button>
+<section class="studio-drawer" id="studio-filters" aria-labelledby="studio-filter-tab" inert>
+<div class="studio-drawer-clip">
+<div class="card studio-drawer-content processing">
+<div class="processing-grid">
+<div class="processing-preset">
+<label class="preset-label">Preset<select id="presets"></select></label>
+<button class="button secondary" type="button" id="save-preset"><svg aria-hidden="true"><use href="#plus"/></svg> Salvar preset</button>
+<p class="hint"><svg aria-hidden="true"><use href="#lock"/></svg><span>O áudio original é preservado. Você pode reajustar os filtros antes de exportar.</span></p>
+</div>
+<div id="filters" class="filters"></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<div class="studio-tools studio-track-tools">
+<button class="studio-tool-tab" id="studio-track-tab" type="button" aria-expanded="false" aria-controls="studio-tracks">
+<span class="studio-tool-label"><svg aria-hidden="true"><use href="#tracks"/></svg> Faixas</span>
+<svg class="studio-chevron" aria-hidden="true"><use href="#chevron"/></svg>
+</button>
+<section class="studio-drawer" id="studio-tracks" aria-labelledby="tracks-title" inert>
+<div class="studio-drawer-clip">
+<div class="card studio-drawer-content track-panel">
+<div class="section-head"><h2 id="tracks-title"><svg aria-hidden="true"><use href="#tracks"/></svg> Faixas de áudio</h2><a href="#biblioteca" class="track-library-link">Abrir biblioteca</a></div>
+<p class="track-status" id="track-status" role="status"></p>
+<div class="track-scroll" id="track-scroll" hidden>
+<div class="track-stack">
+<div class="track-row track-ruler"><span class="track-info">Gravação</span><div class="track-ticks" id="track-ticks" aria-hidden="true"></div></div>
+<div id="track-rows"></div>
+</div>
+</div>
+<div class="track-pages" id="track-pages" hidden>
+<span id="track-page-label" role="status"></span>
+<div class="track-page-actions"><button class="button secondary" type="button" id="track-previous">Anteriores</button><button class="button secondary" type="button" id="track-next">Próximas</button></div>
+</div>
+<audio id="track-audio" preload="metadata" hidden></audio>
+</div>
+</div>
+</section>
+</div>
+</section>
+<section id="library" hidden>
+<div class="library-intro">
+<div class="intro"><h1>Biblioteca</h1><p>Ouça, edite e exporte suas gravações.</p></div>
+<dl class="library-overview" id="library-overview" hidden>
+<div><dt>Gravações</dt><dd id="library-count"></dd></div>
+<div><dt>Duração total</dt><dd id="library-duration"></dd></div>
+</dl>
+</div>
+<div class="library-toolbar">
+<label class="library-search"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="library-search" aria-label="Buscar gravações" placeholder="Buscar gravações" autocomplete="off"></label>
+<div class="library-actions">
+<label for="library-sort">Ordenar por</label><select id="library-sort"><option value="recent">Mais recentes</option><option value="oldest">Mais antigas</option><option value="name">Nome</option></select>
+<!-- desktop-import -->
+</div>
+</div>
+<p id="library-status" class="library-status" role="status" hidden></p>
+<div id="takes" class="library-takes"></div>
+<section id="review" class="card review" hidden>
+<div class="section-head"><h2 id="review-title">Revisar gravação</h2><button class="button secondary" id="close-review">Fechar</button></div>
+<p>Ajuste a cadeia de filtros e compare com o áudio original antes de exportar.</p>
+<section id="pauses" class="pause-editor" aria-labelledby="pause-title">
+<div class="section-head"><h2 id="pause-title"><svg><use href="#wave"/></svg> Encurtar pausas</h2><div class="pause-detection-actions"><button class="button secondary" id="pause-micro">Ajustes para microcortes</button><button class="button secondary" id="scan-pauses">Detectar pausas</button></div></div>
+<div class="pause-settings">
+<label>Sensibilidade<select id="pause-sensitivity"><option value="auto">Automática</option><option value="manual">Manual</option></select></label>
+<label id="pause-manual" hidden>Limiar (dBFS)<input id="pause-threshold" type="text" inputmode="decimal" data-min="-85" data-max="-15" value="-45"></label>
+<label>Duração mínima (s)<input id="pause-minimum" type="text" inputmode="decimal" data-min="0.02" data-max="10" value="0.6"></label>
+<label>Pausa mantida (s)<input id="pause-retain" type="text" inputmode="decimal" data-min="0" data-max="3" value="0.24"></label>
+<label title="Suaviza as emendas entre os trechos">Transição (ms)<input id="pause-fade" type="text" inputmode="decimal" data-min="0" data-max="40" value="12"></label>
+<label>Zoom<input id="pause-zoom" type="range" min="1" max="128" value="1"></label>
+</div>
+<div id="pause-scroll" class="pause-scroll"><div id="pause-track" class="pause-track">
+<canvas id="pause-wave" role="img" aria-label="Forma de onda da gravação"></canvas><div id="pause-draft" hidden></div><div id="pause-regions"></div><div id="pause-ruler" aria-hidden="true"></div><div id="pause-head" role="slider" tabindex="0" aria-label="Posição de reprodução" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" hidden></div>
+</div></div>
+<div class="pause-transport" aria-label="Reprodução da forma de onda">
+<div class="pause-source">
+<button class="button primary" id="pause-toggle" disabled>▶ Sem cortes</button>
+<label>Escuta<select id="review-mode"><option value="raw">Original</option><option value="filtered">Com filtros</option></select></label>
+</div>
+<div class="pause-clock">
+<label>Posição (s) <input id="pause-position" type="text" inputmode="decimal" value="0,000" disabled></label>
+<span class="pause-playing-mode" id="pause-duration" aria-label="Duração total"></span>
+<button class="button secondary" id="pause-back" aria-label="Voltar um segundo" title="Voltar um segundo" disabled>−1 s</button>
+<button class="button secondary" id="pause-forward" aria-label="Avançar um segundo" title="Avançar um segundo" disabled>+1 s</button>
+</div>
+<div class="pause-source pause-source-edited">
+<span id="pause-playing-mode" class="pause-playing-mode" hidden>Prévia dos cortes</span>
+<button class="button secondary" id="pause-preview" disabled>▶ Com cortes</button>
+</div>
+<div class="pause-playback-settings">
+<label>Progresso<input id="pause-progress" aria-label="Posição na gravação" type="range" min="0" max="0" step="0.001" value="0" disabled></label>
+<label>Velocidade<select id="pause-speed"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+<label>Volume<input id="pause-volume" aria-label="Volume de reprodução" type="range" min="0" max="100" value="100"></label>
+</div>
+</div>
+<p class="pause-gesture">Clique para posicionar a agulha. Arraste sobre as ondas para selecionar um trecho.</p>
+<p class="pause-legend"><span>● Laranja: pausa sugerida</span><span>● Rosa: possível fala</span></p>
+<p id="pause-summary" class="pause-summary" role="status"></p>
+<form id="pause-add" class="pause-settings" hidden>
+<label>Início do novo corte (s)<input id="pause-new-start" type="text" inputmode="decimal" required></label>
+<label>Fim do novo corte (s)<input id="pause-new-end" type="text" inputmode="decimal" required></label>
+<button type="button" class="button secondary" id="pause-use-start">Usar agulha no início</button>
+<button type="button" class="button secondary" id="pause-use-end">Usar agulha no fim</button>
+<button type="button" class="button secondary" id="pause-clear-selection" hidden>Limpar seleção</button>
+<button class="button primary" type="submit">Adicionar corte</button>
+</form>
+<div class="pause-cut-header" id="pause-cut-header" hidden><h3>Cortes</h3><span id="pause-count"></span></div><div id="pause-list" class="pause-list" aria-label="Trechos de corte"></div>
+<div id="pause-selection" class="pause-settings" hidden>
+<label>Início do corte (s)<input id="pause-start" type="number" step="0.001"></label>
+<label>Fim do corte (s)<input id="pause-end" type="number" step="0.001"></label>
+<div class="pause-audition">
+<button class="button secondary" id="pause-listen-original">Ouvir original</button>
+<button class="button secondary" id="pause-listen">Ouvir emenda</button>
+<button class="button secondary" id="pause-remove">Remover corte</button>
+</div>
+</div>
+<div id="pause-actions" class="review-tools" hidden>
+<button class="button primary" id="pause-execute">Executar cortes</button>
+<button class="button secondary" id="pause-export">Exportar WAV com cortes</button>
+</div>
+<audio id="pause-player" hidden></audio>
+</section>
+<div id="review-filters" class="filters"></div>
+<div class="review-tools"><label class="toggle-label"><input type="checkbox" id="match-level" checked> Igualar volumes</label></div>
+<audio id="player" hidden></audio>
+<div class="review-tools"><button class="button secondary" id="original-export">Baixar original</button><button class="button primary" id="filtered-export">Exportar sem cortes, com filtros</button></div>
+</section>
+</section>
+<p id="message" class="message" role="status" hidden></p>
+</main>
+<footer class="app-footer wrap"><a href="./licencas/index.html">Licenças e créditos</a></footer>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-title">
+<div class="appearance-heading">
+<div><h2 id="appearance-title"><svg aria-hidden="true"><use href="#palette"/></svg> Aparência</h2><span id="appearance-current" class="appearance-current"></span></div>
+<form method="dialog"><button class="button secondary" autofocus>Fechar</button></form>
+</div>
+<fieldset class="appearance-group"><legend>Presets visuais</legend><div class="appearance-presets" id="appearance-presets"></div></fieldset>
+<fieldset class="appearance-group"><legend>Personalizar</legend>
+<div class="appearance-colors">
+<label class="appearance-color" for="appearance-accent"><span>Cor de destaque</span><span class="appearance-swatch"><input id="appearance-accent" type="color" value="#a99aff"><output id="appearance-accent-value" for="appearance-accent">#A99AFF</output></span></label>
+<label class="appearance-color" for="appearance-background"><span>Cor do fundo</span><span class="appearance-swatch"><input id="appearance-background" type="color" value="#101116"><output id="appearance-background-value" for="appearance-background">#101116</output></span></label>
+</div>
+<label class="appearance-pattern" for="appearance-pattern">Estilo do fundo<select id="appearance-pattern"><option value="solid">Liso</option><option value="gradient">Gradiente</option><option value="grid">Grade discreta</option></select></label>
+</fieldset>
+<fieldset class="appearance-group" id="appearance-saved" hidden><legend>Meus presets</legend>
+<div class="appearance-saved-controls"><select id="appearance-saved-select" aria-label="Meus presets visuais"></select><button class="button secondary icon" id="appearance-remove" type="button" aria-label="Remover preset visual" title="Remover preset visual" disabled><svg aria-hidden="true"><use href="#trash"/></svg></button></div>
+</fieldset>
+<div class="appearance-actions"><button class="button secondary" id="appearance-reset" type="button">Restaurar padrão</button><button class="button primary" id="appearance-save" type="button">Salvar preset visual</button></div>
+<p class="appearance-message" id="appearance-message" role="status" hidden></p>
+</dialog>
+<dialog id="name-dialog"><form method="dialog"><h2 id="dialog-title"></h2><label for="entry-name">Nome</label><input id="entry-name" maxlength="80" required><div class="dialog-actions"><button class="button secondary" value="cancel" formnovalidate>Cancelar</button><button class="button primary" value="save">Salvar</button></div></form></dialog>
+<dialog id="delete-dialog"><form method="dialog"><h2>Excluir gravação?</h2><p id="delete-name"></p><div class="dialog-actions"><button class="button secondary" value="cancel" autofocus>Cancelar</button><button class="button danger" value="delete">Excluir</button></div></form></dialog>
+</body>
+</html>

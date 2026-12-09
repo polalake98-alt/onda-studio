@@ -1,0 +1,9 @@
+{
+  "name": "onda-studio",
+  "version": "1.9.0",
+  "productName": "Onda Studio",
+  "main": "main.cjs",
+  "author": "Suntnil",
+  "license": "MIT",
+  "private": true
+}
