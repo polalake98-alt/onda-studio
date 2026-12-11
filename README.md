@@ -1,12 +1,26 @@
 # Onda Studio
 
-Gravador de áudio para navegador e Windows 11. O Estúdio oferece retorno ao vivo, filtros, presets e medidores. Na Biblioteca, você pode revisar a forma de onda, ajustar cortes de pausas, comparar a prévia e exportar em WAV de 24 bits.
+Gravador de áudio para navegador e Windows 11, com monitoramento ao vivo, filtros, edição de pausas e exportação em WAV de 24 bits.
 
-Em **Aparência**, escolha um preset, personalize as cores e o estilo do fundo ou salve seu próprio visual. O programa guarda a preferência no perfil local.
+Audio recorder for the web and Windows 11 with live monitoring, filters, pause editing, and 24-bit WAV export.
 
-## Rodar a versão web
+## Instalar no Windows 11 · Install on Windows 11
 
-A versão web usa HTML, CSS, módulos JavaScript e Web Audio. Para rodá-la localmente, inicie um servidor com Python 3 na raiz e abra `http://localhost:8000`.
+Baixe `Onda-Studio-Instalar.exe`, abra o instalador e escolha as pastas do programa e dos dados. A primeira instalação requer internet para baixar o Electron. [Baixar instalador](https://github.com/polalake98-alt/onda-studio/releases/latest/download/Onda-Studio-Instalar.exe)
+
+Download `Onda-Studio-Instalar.exe`, run it, and choose the program and data folders. The first installation needs an internet connection to download Electron. [Download installer](https://github.com/polalake98-alt/onda-studio/releases/latest/download/Onda-Studio-Instalar.exe)
+
+[Manual em português](docs/manual-pt-br.md) · [English manual](docs/manual-en.md) · [Downloads e SHA-256](https://github.com/polalake98-alt/onda-studio/releases/latest)
+
+## Versão web · Web version
+
+A versão web tem um download próprio. Extraia o ZIP, abra o terminal na pasta que contém `index.html` e siga o guia. [Baixar versão web](https://github.com/polalake98-alt/onda-studio/releases/latest/download/Onda-Studio-1.9.0-web.zip) · [Pasta da versão web](dist/)
+
+The web edition has its own download. Extract the ZIP, open a terminal in the folder containing `index.html`, and follow the guide. [Download web edition](https://github.com/polalake98-alt/onda-studio/releases/latest/download/Onda-Studio-1.9.0-web.zip) · [Web source folder](dist/)
+
+### Rodar a partir do código-fonte
+
+A versão web usa HTML, CSS, módulos JavaScript e Web Audio. Na raiz do repositório ou do ZIP completo de fontes, inicie um servidor com Python 3 e abra `http://localhost:8000`.
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
